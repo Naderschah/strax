@@ -125,7 +125,7 @@ def cut_outside_hits_inplace(
 ):
     """
     Return records with waveforms zeroed if not within left_extension or right_extension of hits.
-    
+
     Return records with waveforms zeroed if not within left_extension or right_extension of hits.
     These extensions properly account for breaking of pulses into records.
 
@@ -225,7 +225,7 @@ def _cut_outside_hits_inplace_core(
             first_hit_i = hit_offsets[prev_i]
             last_hit_i = hit_offsets[prev_i + 1] - 1
             if first_hit_i <= last_hit_i:
-                end_keep = hits[h_i]["right"] + right_extension
+                end_keep = hits[last_hit_i]["right"] + right_extension
                 prefix_end = min(
                     samples_per_record,
                     max(0, end_keep - samples_per_record),
@@ -237,10 +237,10 @@ def _cut_outside_hits_inplace_core(
         next_i = next_record[r_i]
         _pulse_has_following_fragment = next_i != NO_RECORD_LINK
         if _pulse_has_following_fragment:
-            first_hit_i = hit_offsets[prev_i]
-            last_hit_i = hit_offsets[prev_i + 1] - 1
+            first_hit_i = hit_offsets[next_i]
+            last_hit_i = hit_offsets[next_i + 1] - 1
             if first_hit_i <= last_hit_i:
-                start_keep = hits[h_i]["left"] - left_extension
+                start_keep = hits[first_hit_i]["left"] - left_extension
                 suffix_start = max(
                     0,
                     min(samples_per_record, samples_per_record + start_keep),
