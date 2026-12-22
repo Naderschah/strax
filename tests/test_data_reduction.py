@@ -7,6 +7,12 @@ from strax.testutils import *
 @settings(deadline=None)
 @given(single_fake_pulse)
 def test_cut_outside_hits(records):
+    """
+    Test function for cut outside hits
+
+    also validates that the inplace variant 
+    produces the same output
+    """
     hits = strax.find_hits(records, min_amplitude=1)
 
     # Set all record waveforms to 1 (still and 0 out of bounds)
@@ -18,9 +24,27 @@ def test_cut_outside_hits(records):
     left_extension = 2
     right_extension = 3
 
+    # Reference implementation
     records_out = strax.cut_outside_hits(
         records, hits, left_extension=left_extension, right_extension=right_extension
     )
+
+    # In-place implementation on an independent copy
+    records_inplace = records.copy()
+    strax.cut_outside_hits_inplace(
+        records_inplace,
+        hits,
+        left_extension=left_extension,
+        right_extension=right_extension,
+    )
+
+    # Both implementations must produce identical structured arrays,
+    np.testing.assert_array_equal(
+        records_inplace,
+        records_out,
+        err_msg="In-place reduction differs from cut_outside_hits",
+    )
+    del records_inplace
 
     assert len(records_out) == len(records)
     if len(records) == 0:
