@@ -182,6 +182,9 @@ def _build_hit_offsets(
         )
         while _contains_hits_for_current_record:
             h_i += 1
+            _contains_hits_for_current_record = (
+                h_i < len(hits) and hits[h_i]["record_i"] == r_i
+            )
     offsets[n_records] = h_i
     if h_i != len(hits):
         raise ValueError("Hit record_i is outside records or hits are not ordered")
