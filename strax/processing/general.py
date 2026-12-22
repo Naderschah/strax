@@ -80,11 +80,13 @@ def apply_permutation_in_place(raw_bytes, permutation):
 def sort_by_time_in_place(records):
     """Records (channel, time) sorter.
 
-    Same effective ordering as sort_by_time for normal DAQ chunks, applies the permutation to the
-    existing record allocation.
+    Same effective ordering as sort_by_time for normal DAQ chunks
+    Avoiding allocating another array 
+    Time is the primary key, channel is the secondary
+
+    Input is a writable contigious structured array 
 
     Falls back to stock strax sorting if the packed int64 key is unsafe.
-
     """
     if len(records) < 2:
         return records
