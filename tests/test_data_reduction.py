@@ -1,11 +1,17 @@
-from hypothesis import given, settings
+from hypothesis import given, settings, strategies as st
 
 from strax.testutils import *
 
 
 # TODO: test with multiple fake pulses and dt != 1
+
 @settings(deadline=None)
-@given(single_fake_pulse)
+@given(
+    records=st.one_of(
+        single_fake_pulse,
+        several_fake_records,
+    )
+)
 def test_cut_outside_hits(records):
     """
     Test function for cut outside hits
@@ -69,6 +75,9 @@ def test_cut_outside_hits(records):
         for i, w in enumerate(r["data"][: r["length"]]):
             t = r["time"] + i * r["dt"]
             for h in hits:
+                if h["channel"] != r["channel"]:
+                    continue
+
                 if h["time"] - left_extension <= t < strax.endtime(h) + right_extension:
                     assert w == 1, f"Position {i} should be preserved"
                     break
