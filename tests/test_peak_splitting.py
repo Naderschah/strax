@@ -176,3 +176,55 @@ def test_splitter_outer():
         assert np.all(
             data == [0, 2, 2, 1]
         ), f"Wrong split for {name}, got {data}, expected {[0, 2, 2, 1]}."
+
+
+
+@given(
+    times=strategies.lists(
+        strategies.integers(min_value=0, max_value=1000),
+        min_size=0,
+        max_size=30,
+    ),
+    new_times=strategies.lists(
+        strategies.integers(min_value=0, max_value=1000),
+        min_size=0,
+        max_size=30,
+    ),
+    split_indices=strategies.data(),
+)
+@settings(deadline=None)
+def test_combine_unsplit_and_new_peaks(times, new_times, split_indices):
+    """Compare optimized peak combination with the original implementation."""
+    peaks = np.zeros(len(times), dtype=strax.peak_dtype())
+    new_peaks = np.zeros(len(new_times), dtype=strax.peak_dtype())
+
+    peaks["time"] = times
+    new_peaks["time"] = new_times
+
+    # Unique payloads ensure that the correct rows are retained.
+    peaks["channel"] = np.arange(len(peaks)) % 100
+    new_peaks["channel"] = np.arange(len(new_peaks)) % 100
+
+    is_split = np.array(
+        split_indices.draw(
+            strategies.lists(
+                strategies.booleans(),
+                min_size=len(peaks),
+                max_size=len(peaks),
+            )
+        ),
+        dtype=np.bool_,
+    )
+
+    expected = np.concatenate([peaks[~is_split], new_peaks])
+    expected = expected[np.argsort(expected["time"], kind="stable")]
+
+    actual = (
+        strax.processing.peak_splitting
+        .LocalMinimumSplitter._combine_unsplit_and_new_peaks(
+            peaks, is_split, new_peaks
+        )
+    )
+    strax.stable_sort_by_time_in_place(actual)
+
+    np.testing.assert_array_equal(actual, expected)
