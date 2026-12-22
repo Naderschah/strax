@@ -183,7 +183,7 @@ class PeakSplitter:
             if np.any(new_peaks["length"] == 0):
                 raise ValueError("Want to add a new zero-length peak after splitting!")
 
-            peaks = self.combine_unsplit_and_new(
+            peaks = self._combine_unsplit_and_new_peaks(
                 peaks,
                 is_split,
                 new_peaks,
@@ -195,7 +195,7 @@ class PeakSplitter:
     # Numba helper for concatenate replacement
     @staticmethod
     @numba.njit(nogil=True, cache=True)
-    def combine_unsplit_and_new(
+    def _combine_unsplit_and_new_peaks(
         peaks,
         is_split,
         new_peaks,
