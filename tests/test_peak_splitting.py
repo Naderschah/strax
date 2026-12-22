@@ -178,7 +178,6 @@ def test_splitter_outer():
         ), f"Wrong split for {name}, got {data}, expected {[0, 2, 2, 1]}."
 
 
-
 @given(
     times=strategies.lists(
         strategies.integers(min_value=0, max_value=1000),
@@ -219,11 +218,8 @@ def test_combine_unsplit_and_new_peaks(times, new_times, split_indices):
     expected = np.concatenate([peaks[~is_split], new_peaks])
     expected = expected[np.argsort(expected["time"], kind="stable")]
 
-    actual = (
-        strax.processing.peak_splitting
-        .LocalMinimumSplitter._combine_unsplit_and_new_peaks(
-            peaks, is_split, new_peaks
-        )
+    actual = strax.processing.peak_splitting.LocalMinimumSplitter._combine_unsplit_and_new_peaks(
+        peaks, is_split, new_peaks
     )
     strax.stable_sort_by_time_in_place(actual)
 
