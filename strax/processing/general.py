@@ -52,28 +52,28 @@ def apply_permutation_in_place(raw_bytes, permutation):
     permutation is destroyed in the process.
     """
     n, row_size = raw_bytes.shape
-    tmp = np.empty(row_size, dtype=np.uint8)
+    saved_row = np.empty(row_size, dtype=np.uint8)
 
     for start in range(n):
-        if permutation[start] == start:
+        if permutation[cycle_start] == start:
             continue
 
         # Save the row that will eventually close this cycle
-        for b in range(row_size):
-            tmp[b] = raw_bytes[start, b]
+        for byte_i in range(row_size):
+            saved_row[byte_i] = raw_bytes[cycle_start, byte_i]
 
-        j = start
+        destination = cycle_start
         while True:
-            k = permutation[j]
-            if k == start:
-                for b in range(row_size):
-                    raw_bytes[j, b] = tmp[b]
-                permutation[j] = j
-                break
-            for b in range(row_size):
-                raw_bytes[j, b] = raw_bytes[k, b]
-            permutation[j] = j
-            j = k
+            source = permutation[destination]
+            if source == cycle_start:
+                for byte_i in range(row_size):
+                    raw_bytes[destination, byte_i] = saved_row[byte_i]
+                permutation[destination] = destination
+                break 
+            for byte_i in range(row_size):
+                raw_bytes[destination, byte_i] = raw_bytes[source, byte_i]
+            permutation[destination] = destination
+            destination = source
 
 
 @export
