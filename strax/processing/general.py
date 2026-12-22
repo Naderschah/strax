@@ -54,7 +54,7 @@ def apply_permutation_in_place(raw_bytes, permutation):
     n, row_size = raw_bytes.shape
     saved_row = np.empty(row_size, dtype=np.uint8)
 
-    for start in range(n):
+    for cycle_start in range(n):
         if permutation[cycle_start] == start:
             continue
 
