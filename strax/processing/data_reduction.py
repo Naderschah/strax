@@ -116,6 +116,48 @@ def _cut_outside_hits(records, hits, new_recs, left_extension=2, right_extension
                 new_recs[next_ri]["data"][:b_next] = records[next_ri]["data"][:b_next]
 
 
+@export
+def cut_outside_hits_inplace(
+    records,
+    hits,
+    left_extension=3,
+    right_extension=20,
+):
+    """
+    Return records with waveforms zeroed if not within left_extension or right_extension of hits.
+    These extensions properly account for breaking of pulses into records.
+
+    If you pass an incomplete (e.g. cut) set of records, we will not save data around hits found in
+    the removed records, even if this stretches into records that you did pass.
+
+    Hits must be ordered by ``record_i`` (i-th hit), as produced by ``strax.find_hits``.
+    Unlike ``cut_outside_hits``, this mutates ``records`` and returns the same
+    array.
+    """
+
+    if not len(records):
+        return records
+
+    previous_record, next_record = strax.record_links(records)
+
+    hit_offsets = _build_hit_offsets(
+        hits,
+        len(records),
+    )
+    _cut_outside_hits_inplace_core(
+        records,
+        hits,
+        hit_offsets,
+        previous_record,
+        next_record,
+        int(left_extension),
+        int(right_extension),
+        int(strax.ReductionLevel.HITS_ONLY),
+    )
+
+    return records
+
+
 @numba.njit(cache=True, nogil=True)
 def _build_hit_offsets(
     hits,
@@ -230,44 +272,3 @@ def _cut_outside_hits_inplace_core(
 
         r["reduction_level"] = reduction_level
 
-
-@export
-def cut_outside_hits_inplace(
-    records,
-    hits,
-    left_extension=3,
-    right_extension=20,
-):
-    """
-    Return records with waveforms zeroed if not within left_extension or right_extension of hits.
-    These extensions properly account for breaking of pulses into records.
-
-    If you pass an incomplete (e.g. cut) set of records, we will not save data around hits found in
-    the removed records, even if this stretches into records that you did pass.
-
-    Hits must be ordered by ``record_i`` (i-th hit), as produced by ``strax.find_hits``.
-    Unlike ``cut_outside_hits``, this mutates ``records`` and returns the same
-    array.
-    """
-
-    if not len(records):
-        return records
-
-    previous_record, next_record = strax.record_links(records)
-
-    hit_offsets = _build_hit_offsets(
-        hits,
-        len(records),
-    )
-    _cut_outside_hits_inplace_core(
-        records,
-        hits,
-        hit_offsets,
-        previous_record,
-        next_record,
-        int(left_extension),
-        int(right_extension),
-        int(strax.ReductionLevel.HITS_ONLY),
-    )
-
-    return records
