@@ -1,10 +1,10 @@
 import unittest
 import numpy as np
 import warnings
-from hypothesis import given, strategies
+from hypothesis import given, settings, strategies
 from hypothesis.extra.numpy import arrays, integer_dtypes
 from strax.sort_enforcement import SortingError, stable_sort, stable_argsort
-
+from strax import sort_by_time, sort_by_time_in_place, stable_sort_by_time_in_place
 
 class TestSortEnforcement(unittest.TestCase):
     @given(arrays(integer_dtypes(), strategies.integers(1, 100)))
@@ -89,6 +89,108 @@ class TestSortEnforcement(unittest.TestCase):
                     f"letter {final_sort[i]['letter']} should come "
                     f"before or equal to {final_sort[i + 1]['letter']}",
                 )
+
+
+class TestInPlaceSorting(unittest.TestCase):
+    @settings(deadline=None)
+    @given(
+        strategies.lists(
+            strategies.tuples(
+                strategies.integers(-1000, 1000),
+                strategies.integers(-1, 100),
+                strategies.integers(-2000, 2000)
+            ),
+            min_size=0,
+            max_size=100,
+        )
+    )
+    def test_sort_by_time_in_place_equivalence(self, data):
+        dtype = [
+            ("time", np.int64),
+            ("channel", np.int32),
+            ("value", np.int64),
+        ]
+        records = np.array(data, dtype=dtype)
+
+        expected = sort_by_time(records.copy())
+        actual = records.copy()
+
+        result = sort_by_time_in_place(actual)
+
+        np.testing.assert_array_equal(result, expected)
+        np.testing.assert_array_equal(actual, expected)
+        if len(actual):
+            self.assertTrue(np.shares_memory(result, actual))
+
+    @settings(deadline=None)
+    @given(
+        strategies.lists(
+            strategies.tuples(
+                strategies.integers(-1000, 1000),
+                strategies.integers(-10000, 10000),
+            ),
+            min_size=0,
+            max_size=100,
+        )
+    )
+    def test_stable_sort_by_time_in_place_equivalence(self, data):
+        dtype = [
+            ("time", np.int64),
+            ("value", np.int64),
+        ]
+        records = np.array(data, dtype=dtype)
+
+        expected = records[np.argsort(records["time"], kind="stable")]
+        actual = records.copy()
+
+        result = stable_sort_by_time_in_place(actual)
+
+        np.testing.assert_array_equal(result, expected)
+        np.testing.assert_array_equal(actual, expected)
+        if len(actual):
+            self.assertTrue(np.shares_memory(result, actual))
+
+    def test_sort_by_time_in_place_fallback(self):
+        records = np.array(
+            [
+                (np.iinfo(np.int64).max // 2, 2, 10),
+                (0, 1, 20),
+                (np.iinfo(np.int64).max // 2, 1, 30),
+            ],
+            dtype=[
+                ("time", np.int64),
+                ("channel", np.int32),
+                ("value", np.int64),
+            ],
+        )
+
+        expected = sort_by_time(records.copy())
+        actual = records.copy()
+
+        result = sort_by_time_in_place(actual)
+
+        np.testing.assert_array_equal(result, expected)
+
+    def test_stable_sort_preserves_ties(self):
+        records = np.array(
+            [
+                (10, 0),
+                (5, 1),
+                (10, 2),
+                (5, 3),
+            ],
+            dtype=[
+                ("time", np.int64),
+                ("value", np.int32),
+            ],
+        )
+
+        stable_sort_by_time_in_place(records)
+
+        np.testing.assert_array_equal(
+            records["value"],
+            [1, 3, 0, 2],
+        )
 
 
 if __name__ == "__main__":
