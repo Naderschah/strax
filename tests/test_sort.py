@@ -6,6 +6,7 @@ from hypothesis.extra.numpy import arrays, integer_dtypes
 from strax.sort_enforcement import SortingError, stable_sort, stable_argsort
 from strax import sort_by_time, sort_by_time_in_place, stable_sort_by_time_in_place
 
+
 class TestSortEnforcement(unittest.TestCase):
     @given(arrays(integer_dtypes(), strategies.integers(1, 100)))
     def test_explicit_stable_sort(self, arr):
@@ -98,7 +99,7 @@ class TestInPlaceSorting(unittest.TestCase):
             strategies.tuples(
                 strategies.integers(-1000, 1000),
                 strategies.integers(-1, 100),
-                strategies.integers(-2000, 2000)
+                strategies.integers(-2000, 2000),
             ),
             min_size=0,
             max_size=100,

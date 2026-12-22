@@ -5,6 +5,7 @@ from strax.testutils import *
 
 # TODO: test with multiple fake pulses and dt != 1
 
+
 @settings(deadline=None)
 @given(
     records=st.one_of(
@@ -13,11 +14,10 @@ from strax.testutils import *
     )
 )
 def test_cut_outside_hits(records):
-    """
-    Test function for cut outside hits
+    """Test function for cut outside hits.
 
-    also validates that the inplace variant 
-    produces the same output
+    also validates that the inplace variant produces the same output
+
     """
     hits = strax.find_hits(records, min_amplitude=1)
 
