@@ -55,7 +55,7 @@ def apply_permutation_in_place(raw_bytes, permutation):
     saved_row = np.empty(row_size, dtype=np.uint8)
 
     for cycle_start in range(n):
-        if permutation[cycle_start] == start:
+        if permutation[cycle_start] == cycle_start:
             continue
 
         # Save the row that will eventually close this cycle
