@@ -123,8 +123,7 @@ def cut_outside_hits_inplace(
     left_extension=3,
     right_extension=20,
 ):
-    """
-    Return records with waveforms zeroed if not within left_extension or right_extension of hits.
+    """Return records with waveforms zeroed if not within left_extension or right_extension of hits.
 
     Return records with waveforms zeroed if not within left_extension or right_extension of hits.
     These extensions properly account for breaking of pulses into records.
@@ -135,6 +134,7 @@ def cut_outside_hits_inplace(
     Hits must be ordered by ``record_i`` (i-th hit), as produced by ``strax.find_hits``.
     Unlike ``cut_outside_hits``, this mutates ``records`` and returns the same
     array.
+
     """
 
     if not len(records):
@@ -181,9 +181,7 @@ def _build_hit_offsets(
         _contains_hits_for_current_record = (h_i < len(hits)) and (hits[h_i]["record_i"] == r_i)
         while _contains_hits_for_current_record:
             h_i += 1
-            _contains_hits_for_current_record = (
-                h_i < len(hits) and hits[h_i]["record_i"] == r_i
-            )
+            _contains_hits_for_current_record = h_i < len(hits) and hits[h_i]["record_i"] == r_i
     offsets[n_records] = h_i
     if h_i != len(hits):
         raise ValueError("Hit record_i is outside records or hits are not ordered")
@@ -274,4 +272,3 @@ def _cut_outside_hits_inplace_core(
             r["data"][cursor:suffix_start] = 0
 
         r["reduction_level"] = reduction_level
-

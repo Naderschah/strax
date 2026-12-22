@@ -69,7 +69,7 @@ def apply_permutation_in_place(raw_bytes, permutation):
                 for byte_i in range(row_size):
                     raw_bytes[destination, byte_i] = saved_row[byte_i]
                 permutation[destination] = destination
-                break 
+                break
             for byte_i in range(row_size):
                 raw_bytes[destination, byte_i] = raw_bytes[source, byte_i]
             permutation[destination] = destination
@@ -80,13 +80,13 @@ def apply_permutation_in_place(raw_bytes, permutation):
 def sort_by_time_in_place(records):
     """Records (channel, time) sorter.
 
-    Same effective ordering as sort_by_time for normal DAQ chunks
-    Avoiding allocating another array 
+    Same effective ordering as sort_by_time for normal DAQ chunks Avoiding allocating another array
     Time is the primary key, channel is the secondary
 
-    Input is a writable contigious structured array 
+    Input is a writable contigious structured array
 
     Falls back to stock strax sorting if the packed int64 key is unsafe.
+
     """
     if len(records) < 2:
         return records
